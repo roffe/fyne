@@ -50,13 +50,13 @@ func TestCachedFontFace_RefreshedOverrideFreesOldFaces(t *testing.T) {
 	th := scopeFontTheme{theme.DefaultTheme(), theme.DefaultTextFont()}
 	scope := cache.OverrideTheme(text, th)
 	CachedFontFace(fyne.TextStyle{Bold: true}, nil, text)
-	entries := mapLength(&fontCache)
+	entries := len(fontCache)
 
 	for range 50 {
 		scope = rescope(text, th, scope)
 		CachedFontFace(fyne.TextStyle{Bold: true}, nil, text)
 	}
-	assert.Equal(t, entries, mapLength(&fontCache))
+	assert.Equal(t, entries, len(fontCache))
 }
 
 func TestCachedFontFace_ThemeWithNewResourcePerCall(t *testing.T) {
@@ -72,12 +72,12 @@ func TestCachedFontFace_ThemeWithNewResourcePerCall(t *testing.T) {
 	}
 	assert.Equal(t, 1, calls)
 
-	entries, parsed := mapLength(&fontCache), mapLength(&parsedFonts)
+	entries, parsed := len(fontCache), mapLength(&parsedFonts)
 	for range 50 {
 		scope = rescope(text, th, scope)
 		CachedFontFace(fyne.TextStyle{}, nil, text)
 	}
-	assert.Equal(t, entries, mapLength(&fontCache))
+	assert.Equal(t, entries, len(fontCache))
 	assert.Equal(t, parsed, mapLength(&parsedFonts))
 }
 
@@ -90,9 +90,11 @@ func TestReleaseFontScope_DropsShapedStrings(t *testing.T) {
 	MeasureString(scoped.Fonts, "scoped", 14, fyne.TextStyle{})
 	MeasureString(app.Fonts, "app", 14, fyne.TextStyle{})
 	require.Len(t, shapeCache, 2)
+	require.Len(t, spaceCache, 2)
 
 	ReleaseFontScope(scope)
 	assert.Len(t, shapeCache, 1)
+	assert.Len(t, spaceCache, 1)
 	assert.Contains(t, shapeCache, shapeKey{text: "app", faces: app.Fonts.(*dynamicFontMap), size: float32ToFixed266(14)})
 }
 

@@ -113,7 +113,7 @@ func (d *gLDriver) runGL() (quitEarly bool) {
 	}
 
 	d.init()
-	startStallTimer()
+	startStallTimer(d)
 	if d.trayStart != nil {
 		d.trayStart()
 	}
